@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTS — ML-Tech Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #080E1A;
+      --navy-1: #0D1526;
+      --navy-2: #111D33;
+      --navy-3: #1A2845;
+      --surface: #1E2D47;
+      --border:  #1F2E47;
+      --blue:    #0096FF;
+      --blue-dk: #0078CC;
+      --blue-lt: #33ADFF;
+      --mint:    #00D4A1;
+      --mint-dk: #00AA80;
+      --white:   #FFFFFF;
+      --gray-1:  #C8D6E8;
+      --gray-2:  #8A9BB5;
+      --gray-3:  #4A5F7A;
+      --font: 'Inter', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--navy);
+      color: var(--white);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* ── Utility ──────────────────────────────────────────────── */
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-family: var(--mono);
+    }
+
+    .badge-blue  { background: rgba(0,150,255,.12); color: var(--blue);  border: 1px solid rgba(0,150,255,.25); }
+    .badge-mint  { background: rgba(0,212,161,.12); color: var(--mint);  border: 1px solid rgba(0,212,161,.25); }
+    .badge-gray  { background: rgba(138,155,181,.1); color: var(--gray-2); border: 1px solid rgba(138,155,181,.2); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all .2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--blue-lt); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,150,255,.35); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--gray-2);
+      padding: 12px 0;
+    }
+    .btn-ghost:hover { color: var(--white); }
+    .btn-ghost svg { transition: transform .2s; }
+    .btn-ghost:hover svg { transform: translateX(3px); }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      color: var(--white);
+    }
+
+    .section-sub {
+      font-size: 17px;
+      color: var(--gray-2);
+      line-height: 1.65;
+      max-width: 560px;
+    }
+
+    .highlight-blue { color: var(--blue); }
+    .highlight-mint { color: var(--mint); }
+
+    /* ── Noise texture overlay ────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .4;
+    }
+
+    /* ── NAV ──────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 0 32px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid transparent;
+      transition: background .3s, border-color .3s, backdrop-filter .3s;
+    }
+
+    nav.scrolled {
+      background: rgba(8,14,26,.85);
+      backdrop-filter: blur(16px);
+      border-color: var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .nav-logo img {
+      height: 32px;
+      width: auto;
+    }
+
+    .nav-logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .nav-logo-text .mark {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      color: var(--white);
+    }
+
+    .nav-logo-text .sub {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gray-3);
+      margin-top: 1px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-2);
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    .nav-cta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-sign-in {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-2);
+      transition: color .2s;
+    }
+    .nav-sign-in:hover { color: var(--white); }
+
+    .nav-btn {
+      padding: 9px 20px;
+      font-size: 14px;
+    }
+
+    /* ── HERO ─────────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 140px 32px 100px;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+
+    .hero-glow-1 {
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(0,150,255,.18) 0%, transparent 70%);
+      top: -200px;
+      left: -200px;
+    }
+
+    .hero-glow-2 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(0,212,161,.1) 0%, transparent 70%);
+      bottom: -100px;
+      right: -100px;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 0%, transparent 100%);
+    }
+
+    .hero-inner {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-content { max-width: 600px; }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .hero-eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 8px var(--mint);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .5; transform: scale(.7); }
+    }
+
+    .hero-eyebrow-text {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--gray-2);
+      letter-spacing: .08em;
+    }
+
+    .hero-title {
+      font-size: clamp(40px, 5.5vw, 72px);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -.035em;
+      margin-bottom: 24px;
+    }
+
+    .hero-title .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--mint) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 18px;
+      color: var(--gray-2);
+      line-height: 1.65;
+      margin-bottom: 36px;
+      max-width: 500px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 52px;
+    }
+
+    .hero-btn-primary {
+      padding: 14px 28px;
+      font-size: 16px;
+    }
+
+    .hero-btn-outline {
+      padding: 14px 28px;
+      font-size: 16px;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--gray-3);
+    }
+
+    .hero-meta-item svg {
+      color: var(--mint);
+      flex-shrink: 0;
+    }
+
+    /* ── Terminal / Visual ──────────────────────────────────────── */
+    .hero-visual {
+      position: relative;
+    }
+
+    .terminal {
+      background: var(--navy-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.04);
+    }
+
+    .terminal-bar {
+      background: var(--navy-2);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .t-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .t-dot.red    { background: #FF5F56; }
+    .t-dot.yellow { background: #FFBD2E; }
+    .t-dot.green  { background: #27C93F; }
+
+    .terminal-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--gray-3);
+      margin-left: 8px;
+    }
+
+    .terminal-body {
+      padding: 24px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .t-comment  { color: var(--gray-3); }
+    .t-cmd      { color: var(--blue); }
+    .t-key      { color: var(--mint); }
+    .t-val      { color: #E8B86D; }
+    .t-str      { color: #A8D8A8; }
+    .t-pct      { color: var(--white); font-weight: 600; }
+    .t-ok       { color: var(--mint); }
+    .t-prompt   { color: var(--gray-3); }
+    .t-cursor   {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--blue);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink .9s step-end infinite;
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    .metric-cards {
+      position: absolute;
+      bottom: -24px;
+      left: -24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--navy-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+      min-width: 180px;
+    }
+
+    .metric-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .metric-icon.blue { background: rgba(0,150,255,.15); color: var(--blue); }
+    .metric-icon.mint { background: rgba(0,212,161,.15); color: var(--mint); }
+
+    .metric-info {}
+    .metric-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1;
+    }
+    .metric-label {
+      font-size: 11px;
+      color: var(--gray-3);
+      margin-top: 2px;
+    }
+
+    /* ── TRUSTED BY ──────────────────────────────────────────── */
+    #trusted {
+      padding: 48px 32px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .trusted-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+
+    .trusted-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--gray-3);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .trusted-logos {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .trusted-logo-item {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gray-3);
+      letter-spacing: -.01em;
+      transition: color .2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .trusted-logo-item:hover { color: var(--gray-1); }
+
+    .trusted-logo-item .logo-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── FEATURES ────────────────────────────────────────────── */
+    #features {
+      padding: 120px 32px;
+    }
+
+    .features-header {
+      max-width: 1160px;
+      margin: 0 auto 72px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: end;
+    }
+
+    .features-grid {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .feature-card {
+      background: var(--navy-1);
+      padding: 40px 36px;
+      transition: background .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--mint));
+      opacity: 0;
+      transition: opacity .3s;
+    }
+
+    .feature-card:hover { background: var(--navy-2); }
+    .feature-card:hover::after { opacity: 1; }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      font-size: 22px;
+    }
+
+    .feature-icon.blue { background: rgba(0,150,255,.12); color: var(--blue); }
+    .feature-icon.mint { background: rgba(0,212,161,.12); color: var(--mint); }
+
+    .feature-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 12px;
+      letter-spacing: -.02em;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--gray-2);
+      line-height: 1.65;
+    }
+
+    .feature-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      transition: gap .2s;
+    }
+    .feature-link:hover { gap: 10px; }
+
+    /* ── HOW IT WORKS ────────────────────────────────────────── */
+    #how {
+      padding: 120px 32px;
+      background: var(--navy-1);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .how-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .how-header {
+      text-align: center;
+      margin-bottom: 72px;
+    }
+
+    .how-header .section-sub {
+      margin: 16px auto 0;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 32px;
+      left: calc(12.5% + 16px);
+      right: calc(12.5% + 16px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--blue), var(--mint), var(--blue));
+      opacity: .35;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 24px;
+      position: relative;
+    }
+
+    .step-num {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 1;
+      transition: border-color .3s, box-shadow .3s;
+    }
+
+    .step:hover .step-num {
+      border-color: var(--blue);
+      box-shadow: 0 0 24px rgba(0,150,255,.3);
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--gray-2);
+      line-height: 1.6;
+    }
+
+    /* ── STATS ──────────────────────────────────────────────── */
+    #stats {
+      padding: 100px 32px;
+    }
+
+    .stats-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .stat-card {
+      background: var(--navy-1);
+      padding: 48px 40px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      line-height: 1;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--white) 40%, var(--gray-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-val .accent { -webkit-text-fill-color: var(--mint); }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--gray-2);
+      font-weight: 500;
+    }
+
+    /* ── PIPELINE SECTION ────────────────────────────────────── */
+    #pipeline {
+      padding: 120px 32px;
+      background: var(--navy-1);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .pipeline-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .pipeline-content .section-sub {
+      margin: 16px 0 32px;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--gray-1);
+      line-height: 1.5;
+    }
+
+    .check-list li::before {
+      content: '';
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(0,212,161,.15);
+      border: 1.5px solid var(--mint);
+      flex-shrink: 0;
+      margin-top: 2px;
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4L3.5 6.5L9 1' stroke='%2300D4A1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .pipeline-visual {
+      position: relative;
+    }
+
+    .pipeline-diagram {
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.4);
+    }
+
+    .pipeline-stage-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--gray-3);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .pipeline-nodes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .p-node {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--navy-1);
+      transition: border-color .3s;
+      animation: node-appear .4s ease forwards;
+      opacity: 0;
+    }
+
+    .p-node:nth-child(1) { animation-delay: .1s; }
+    .p-node:nth-child(2) { animation-delay: .2s; }
+    .p-node:nth-child(3) { animation-delay: .3s; }
+    .p-node:nth-child(4) { animation-delay: .4s; }
+    .p-node:nth-child(5) { animation-delay: .5s; }
+
+    @keyframes node-appear {
+      from { opacity: 0; transform: translateX(8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .p-node:hover { border-color: var(--blue); }
+
+    .p-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .p-dot.green  { background: var(--mint); box-shadow: 0 0 6px var(--mint); }
+    .p-dot.blue   { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
+    .p-dot.yellow { background: #FFB020; }
+    .p-dot.gray   { background: var(--gray-3); }
+
+    .p-name {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--gray-1);
+      flex: 1;
+    }
+
+    .p-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .p-badge.ok   { background: rgba(0,212,161,.12); color: var(--mint); }
+    .p-badge.run  { background: rgba(0,150,255,.12); color: var(--blue); }
+    .p-badge.pend { background: rgba(138,155,181,.1); color: var(--gray-2); }
+
+    .p-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 16px;
+      opacity: .35;
+    }
+
+    .p-connector svg { color: var(--blue); }
+
+    /* ── PRICING ─────────────────────────────────────────────── */
+    #pricing {
+      padding: 120px 32px;
+    }
+
+    .pricing-header {
+      max-width: 1160px;
+      margin: 0 auto 64px;
+      text-align: center;
+    }
+
+    .pricing-header .section-sub {
+      margin: 16px auto 0;
+    }
+
+    .pricing-grid {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .price-card {
+      background: var(--navy-1);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      position: relative;
+      transition: transform .2s, border-color .2s;
+    }
+
+    .price-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--navy-3);
+    }
+
+    .price-card.featured {
+      border-color: var(--blue);
+      background: linear-gradient(160deg, var(--navy-2) 0%, rgba(0,150,255,.05) 100%);
+    }
+
+    .price-card.featured:hover { border-color: var(--blue-lt); }
+
+    .price-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 16px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    .price-plan {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gray-3);
+      font-family: var(--mono);
+      margin-bottom: 16px;
+    }
+
+    .price-val {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+
+    .price-val sup {
+      font-size: 24px;
+      font-weight: 700;
+      vertical-align: super;
+      letter-spacing: 0;
+    }
+
+    .price-period {
+      font-size: 14px;
+      color: var(--gray-3);
+      margin-bottom: 24px;
+    }
+
+    .price-desc {
+      font-size: 14px;
+      color: var(--gray-2);
+      line-height: 1.6;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .price-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .price-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--gray-1);
+    }
+
+    .price-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(0,212,161,.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .price-check svg { color: var(--mint); }
+
+    /* ── TESTIMONIALS ────────────────────────────────────────── */
+    #testimonials {
+      padding: 120px 32px;
+      background: var(--navy-1);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .testimonials-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .testimonials-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .testimonials-header .section-sub {
+      margin: 16px auto 0;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .testi-card {
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: border-color .3s;
+    }
+
+    .testi-card:hover { border-color: var(--navy-3); }
+
+    .testi-stars {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+
+    .testi-stars span {
+      color: #FFB020;
+      font-size: 16px;
+    }
+
+    .testi-quote {
+      font-size: 15px;
+      color: var(--gray-1);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .testi-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .testi-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .testi-role {
+      font-size: 12px;
+      color: var(--gray-3);
+    }
+
+    /* ── CTA ─────────────────────────────────────────────────── */
+    #cta {
+      padding: 120px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-glow {
+      position: absolute;
+      width: 800px;
+      height: 400px;
+      background: radial-gradient(ellipse, rgba(0,150,255,.12) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .cta-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-inner .section-label { text-align: center; display: block; }
+
+    .cta-title {
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 900;
+      letter-spacing: -.04em;
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+
+    .cta-desc {
+      font-size: 17px;
+      color: var(--gray-2);
+      line-height: 1.65;
+      margin-bottom: 40px;
+    }
+
+    .cta-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .cta-btn-primary {
+      padding: 16px 32px;
+      font-size: 16px;
+    }
+
+    .cta-btn-outline {
+      padding: 16px 32px;
+      font-size: 16px;
+    }
+
+    .cta-note {
+      font-size: 13px;
+      color: var(--gray-3);
+    }
+
+    /* ── FOOTER ──────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 72px 32px 40px;
+    }
+
+    .footer-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 280px repeat(4, 1fr);
+      gap: 48px;
+      padding-bottom: 56px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .footer-brand {}
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .footer-logo img { height: 28px; }
+
+    .footer-logo-text .mark {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+    }
+
+    .footer-logo-text .sub {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gray-3);
+    }
+
+    .footer-tagline {
+      font-size: 14px;
+      color: var(--gray-2);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 12px;
+    }
+
+    .social-link {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-3);
+      transition: border-color .2s, color .2s;
+    }
+
+    .social-link:hover { border-color: var(--blue); color: var(--blue); }
+
+    .footer-col-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--white);
+      margin-bottom: 20px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-links a {
+      font-size: 14px;
+      color: var(--gray-2);
+      transition: color .2s;
+    }
+
+    .footer-links a:hover { color: var(--white); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: var(--gray-3);
+    }
+
+    .footer-legal {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-legal a {
+      font-size: 13px;
+      color: var(--gray-3);
+      transition: color .2s;
+    }
+
+    .footer-legal a:hover { color: var(--gray-1); }
+
+    /* ── Scroll animations ───────────────────────────────────── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .hero-inner         { grid-template-columns: 1fr; gap: 60px; }
+      .hero-visual        { display: none; }
+      .features-header    { grid-template-columns: 1fr; }
+      .features-grid      { grid-template-columns: repeat(2, 1fr); }
+      .steps              { grid-template-columns: repeat(2, 1fr); gap: 48px; }
+      .steps::before      { display: none; }
+      .stats-grid         { grid-template-columns: repeat(2, 1fr); }
+      .pricing-grid       { grid-template-columns: 1fr; max-width: 440px; }
+      .testimonials-grid  { grid-template-columns: 1fr; }
+      .pipeline-inner     { grid-template-columns: 1fr; }
+      .footer-top         { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links          { display: none; }
+      .features-grid      { grid-template-columns: 1fr; }
+      .steps              { grid-template-columns: 1fr; }
+      .stats-grid         { grid-template-columns: 1fr 1fr; }
+      .footer-top         { grid-template-columns: 1fr; }
+      .hero-actions       { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ─────────────────────────────────────────────────── -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <img src="brand_assets/MTS_logo.png" alt="MTS logo" />
+        <div class="nav-logo-text">
+          <span class="mark">MTS</span>
+          <span class="sub">ML-Tech Solutions</span>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#features">Platform</a></li>
+        <li><a href="#how">How It Works</a></li>
+        <li><a href="#pipeline">Pipeline</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#testimonials">Customers</a></li>
+      </ul>
+
+      <div class="nav-cta">
+        <a href="#" class="nav-sign-in">Sign in</a>
+        <a href="#cta" class="btn btn-primary nav-btn">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── HERO ────────────────────────────────────────────────── -->
+  <section id="hero">
+    <div class="hero-glow hero-glow-1"></div>
+    <div class="hero-glow hero-glow-2"></div>
+    <div class="hero-grid"></div>
+
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <div class="hero-eyebrow-dot"></div>
+          <span class="hero-eyebrow-text">// Advanced ML Infrastructure</span>
+        </div>
+
+        <h1 class="hero-title">
+          Intelligent<br />
+          <span class="line2">Systems.<br />Real Results.</span>
+        </h1>
+
+        <p class="hero-desc">
+          MTS builds the tools that engineers rely on to ship faster, scale reliably, and stay ahead.
+          Our platform turns complex machine learning pipelines into production-ready systems.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#cta" class="btn btn-primary hero-btn-primary">
+            Get Started Free
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="#how" class="btn btn-outline hero-btn-outline">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 5.5l3 2.5-3 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Watch Demo
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <div class="hero-meta-item">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l1.5 4h4L9 7.5l1.5 4L7 9 3.5 11.5 5 7.5 1.5 5h4z" fill="currentColor"/></svg>
+            No credit card required
+          </div>
+          <div class="hero-meta-item">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l1.5 4h4L9 7.5l1.5 4L7 9 3.5 11.5 5 7.5 1.5 5h4z" fill="currentColor"/></svg>
+            14-day free trial
+          </div>
+          <div class="hero-meta-item">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l1.5 4h4L9 7.5l1.5 4L7 9 3.5 11.5 5 7.5 1.5 5h4z" fill="currentColor"/></svg>
+            SOC 2 compliant
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="t-dot red"></div>
+            <div class="t-dot yellow"></div>
+            <div class="t-dot green"></div>
+            <span class="terminal-title">mts-pipeline — training-run-042</span>
+          </div>
+          <div class="terminal-body">
+            <div><span class="t-comment"># Initialize MTS pipeline</span></div>
+            <div><span class="t-cmd">$</span> mts pipeline init <span class="t-key">--config</span> production</div>
+            <div>&nbsp;</div>
+            <div><span class="t-ok">✓</span> Config loaded: <span class="t-str">production.yaml</span></div>
+            <div><span class="t-ok">✓</span> Data connectors: <span class="t-val">3 active</span></div>
+            <div><span class="t-ok">✓</span> GPU cluster: <span class="t-val">8x A100</span> ready</div>
+            <div>&nbsp;</div>
+            <div><span class="t-cmd">$</span> mts train <span class="t-key">--model</span> transformer-xl <span class="t-key">--epochs</span> 50</div>
+            <div>&nbsp;</div>
+            <div><span class="t-comment">Epoch 48/50 ━━━━━━━━━━━━━━━━━━━━━━━ 96%</span></div>
+            <div>  loss:     <span class="t-pct">0.0234</span>  <span class="t-ok">↓ improving</span></div>
+            <div>  accuracy: <span class="t-pct">97.8%</span>   <span class="t-ok">↑ +2.1%</span></div>
+            <div>  val_loss: <span class="t-pct">0.0291</span></div>
+            <div>&nbsp;</div>
+            <div><span class="t-ok">✓</span> Model checkpoint saved → <span class="t-str">s3://mts/ckpt-48</span></div>
+            <div><span class="t-prompt">▶</span> ETA: <span class="t-val">~4 min</span><span class="t-cursor"></span></div>
+          </div>
+        </div>
+
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-icon blue">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2v14M2 9h14M5 5l8 8M13 5l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="metric-info">
+              <div class="metric-val">97.8%</div>
+              <div class="metric-label">Model Accuracy</div>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon mint">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 12l4-4 3 3 5-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="metric-info">
+              <div class="metric-val">4.2ms</div>
+              <div class="metric-label">Inference Latency</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TRUSTED BY ───────────────────────────────────────────── -->
+  <section id="trusted">
+    <div class="trusted-inner">
+      <span class="trusted-label">Trusted by teams at</span>
+      <div class="trusted-logos">
+        <div class="trusted-logo-item">
+          <svg class="logo-icon" viewBox="0 0 20 20" fill="none" width="20" height="20"><rect width="20" height="20" rx="4" fill="rgba(0,150,255,.15)"/><path d="M5 10h10M10 5v10" stroke="#0096FF" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Axion Labs
+        </div>
+        <div class="trusted-logo-item">
+          <svg class="logo-icon" viewBox="0 0 20 20" fill="none" width="20" height="20"><rect width="20" height="20" rx="4" fill="rgba(0,212,161,.15)"/><circle cx="10" cy="10" r="4" stroke="#00D4A1" stroke-width="1.5"/></svg>
+          Verdant AI
+        </div>
+        <div class="trusted-logo-item">
+          <svg class="logo-icon" viewBox="0 0 20 20" fill="none" width="20" height="20"><rect width="20" height="20" rx="4" fill="rgba(138,155,181,.1)"/><path d="M4 14l4-8 4 6 2-3 2 5" stroke="#8A9BB5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Stratosphere
+        </div>
+        <div class="trusted-logo-item">
+          <svg class="logo-icon" viewBox="0 0 20 20" fill="none" width="20" height="20"><rect width="20" height="20" rx="4" fill="rgba(0,150,255,.1)"/><path d="M6 6h8v8H6z" stroke="#0096FF" stroke-width="1.5"/></svg>
+          CoreLogic
+        </div>
+        <div class="trusted-logo-item">
+          <svg class="logo-icon" viewBox="0 0 20 20" fill="none" width="20" height="20"><rect width="20" height="20" rx="4" fill="rgba(0,212,161,.1)"/><path d="M5 10 Q10 5 15 10 Q10 15 5 10z" stroke="#00D4A1" stroke-width="1.5"/></svg>
+          Nebula Systems
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES ─────────────────────────────────────────────── -->
+  <section id="features">
+    <div class="features-header fade-up">
+      <div>
+        <div class="section-label">// Platform</div>
+        <h2 class="section-title">
+          Everything your ML team<br />needs to move faster
+        </h2>
+      </div>
+      <div>
+        <p class="section-sub">
+          From data ingestion to model deployment, MTS provides a unified platform so your team
+          spends time on models — not infrastructure.
+        </p>
+        <a href="#cta" class="btn btn-ghost" style="margin-top:20px;">
+          Explore all features
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="features-grid fade-up">
+      <div class="feature-card">
+        <div class="feature-icon blue">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="12" y="2" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="12" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="12" y="12" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+        <div class="feature-title">Unified Data Platform</div>
+        <p class="feature-desc">Connect any data source — databases, data lakes, streaming pipelines — with a single integration. Automatic schema detection and versioning built in.</p>
+        <a href="#" class="feature-link">
+          Learn more
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon mint">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 2L3 7v8l8 5 8-5V7L11 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 2v18M3 7l8 5 8-5" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+        <div class="feature-title">AutoML Orchestration</div>
+        <p class="feature-desc">Define your training objective and let MTS handle architecture search, hyperparameter tuning, and distributed training across GPU clusters automatically.</p>
+        <a href="#" class="feature-link">
+          Learn more
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon blue">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 17V9a2 2 0 012-2h10a2 2 0 012 2v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 17h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="feature-title">One-Click Deployment</div>
+        <p class="feature-desc">Push models to production with a single command. Automatic load balancing, canary deployments, and rollback in seconds — not hours.</p>
+        <a href="#" class="feature-link">
+          Learn more
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon mint">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 12l5-5 4 4 7-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 4h3v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="feature-title">Real-Time Monitoring</div>
+        <p class="feature-desc">Live dashboards for model performance, data drift detection, and feature attribution. Alerts before degradation impacts your users.</p>
+        <a href="#" class="feature-link">
+          Learn more
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon blue">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M20 7H2M20 7a2 2 0 010 4H2a2 2 0 010-4M20 7a2 2 0 000-4H2a2 2 0 000 4M2 11a2 2 0 000 4h18a2 2 0 000-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="feature-title">Model Registry</div>
+        <p class="feature-desc">Centralized versioning for every artifact — models, datasets, configs. Full lineage tracking so you always know what shipped and why.</p>
+        <a href="#" class="feature-link">
+          Learn more
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon mint">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v4l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="feature-title">Experiment Tracking</div>
+        <p class="feature-desc">Every training run captured automatically. Compare metrics across hundreds of experiments with interactive visualizations and shareable reports.</p>
+        <a href="#" class="feature-link">
+          Learn more
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ─────────────────────────────────────────── -->
+  <section id="how">
+    <div class="how-inner">
+      <div class="how-header fade-up">
+        <div class="section-label">// How It Works</div>
+        <h2 class="section-title">From raw data to production<br />in four steps</h2>
+        <p class="section-sub">No MLOps PhD required. MTS handles the hard parts so your engineers focus on building better models.</p>
+      </div>
+
+      <div class="steps fade-up">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-title">Connect Your Data</div>
+          <p class="step-desc">Link databases, data lakes, or streaming sources. MTS automatically profiles, validates, and versions your data.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-title">Define Your Pipeline</div>
+          <p class="step-desc">Use our visual builder or YAML config to define preprocessing, training, and evaluation steps.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-title">Train at Scale</div>
+          <p class="step-desc">MTS provisions compute, runs distributed training, and surfaces the best models automatically.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div class="step-title">Deploy &amp; Monitor</div>
+          <p class="step-desc">Ship to production in one click. Live monitoring detects drift and triggers retraining when needed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS ────────────────────────────────────────────────── -->
+  <section id="stats">
+    <div class="stats-inner">
+      <div class="stats-grid fade-up">
+        <div class="stat-card">
+          <div class="stat-val">1.2<span class="accent">B+</span></div>
+          <div class="stat-label">Predictions served daily</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">99.<span class="accent">9</span>%</div>
+          <div class="stat-label">Uptime SLA</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">4<span class="accent">ms</span></div>
+          <div class="stat-label">Median inference latency</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">6<span class="accent">k+</span></div>
+          <div class="stat-label">Engineers on platform</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PIPELINE ─────────────────────────────────────────────── -->
+  <section id="pipeline">
+    <div class="pipeline-inner">
+      <div class="pipeline-content fade-up">
+        <div class="section-label">// ML Pipeline</div>
+        <h2 class="section-title">Production pipelines,<br />not prototype scripts</h2>
+        <p class="section-sub">
+          MTS treats your ML code like software. Reproducible runs, dependency tracking, and automatic
+          rollback mean you ship with confidence every time.
+        </p>
+
+        <ul class="check-list">
+          <li>Reproducible training runs with full environment capture</li>
+          <li>Automatic data lineage and model provenance tracking</li>
+          <li>Blue-green and canary deployment strategies built in</li>
+          <li>RAG pipeline support with vector store integration</li>
+          <li>Real-time feature stores for low-latency serving</li>
+        </ul>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <span class="badge badge-blue">ml-models</span>
+          <span class="badge badge-blue">model-api</span>
+          <span class="badge badge-mint">ai-ready</span>
+          <span class="badge badge-mint">rag-pipeline</span>
+          <span class="badge badge-gray">feature-store</span>
+        </div>
+      </div>
+
+      <div class="pipeline-visual fade-up">
+        <div class="pipeline-diagram">
+          <div class="pipeline-stage-label">// Last updated Apr 2025 · MTS Platform recommended</div>
+          <div class="pipeline-nodes">
+            <div class="p-node">
+              <div class="p-dot green"></div>
+              <span class="p-name">data-ingestion.py</span>
+              <span class="p-badge ok">completed</span>
+            </div>
+            <div class="p-connector">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M3 8l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="p-node">
+              <div class="p-dot green"></div>
+              <span class="p-name">feature-engineering.py</span>
+              <span class="p-badge ok">completed</span>
+            </div>
+            <div class="p-connector">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M3 8l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="p-node">
+              <div class="p-dot blue"></div>
+              <span class="p-name">model-training.py</span>
+              <span class="p-badge run">running</span>
+            </div>
+            <div class="p-connector">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M3 8l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="p-node">
+              <div class="p-dot gray"></div>
+              <span class="p-name">evaluation.py</span>
+              <span class="p-badge pend">pending</span>
+            </div>
+            <div class="p-connector">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M3 8l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="p-node">
+              <div class="p-dot gray"></div>
+              <span class="p-name">deploy-production.py</span>
+              <span class="p-badge pend">pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PRICING ──────────────────────────────────────────────── -->
+  <section id="pricing">
+    <div class="pricing-header fade-up">
+      <div class="section-label">// Pricing</div>
+      <h2 class="section-title">Simple, transparent pricing</h2>
+      <p class="section-sub">Start free, scale as you grow. No hidden fees, no surprise bills.</p>
+    </div>
+
+    <div class="pricing-grid fade-up">
+      <!-- Starter -->
+      <div class="price-card">
+        <div class="price-plan">Starter</div>
+        <div class="price-val"><sup>$</sup>0</div>
+        <div class="price-period">Free forever</div>
+        <p class="price-desc">Perfect for solo engineers and early experimentation.</p>
+        <ul class="price-features">
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Up to 3 pipelines</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>10GB data storage</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Community support</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Model registry access</li>
+        </ul>
+        <a href="#" class="btn btn-outline" style="width:100%;justify-content:center;">Get Started</a>
+      </div>
+
+      <!-- Pro (featured) -->
+      <div class="price-card featured">
+        <div class="price-badge">Most Popular</div>
+        <div class="price-plan">Pro</div>
+        <div class="price-val"><sup>$</sup>149</div>
+        <div class="price-period">per seat / month</div>
+        <p class="price-desc">For teams shipping ML to production regularly.</p>
+        <ul class="price-features">
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Unlimited pipelines</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>1TB data storage</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Priority email support</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>AutoML orchestration</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Real-time monitoring</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Canary deployments</li>
+        </ul>
+        <a href="#" class="btn btn-primary" style="width:100%;justify-content:center;">Start 14-Day Trial</a>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="price-card">
+        <div class="price-plan">Enterprise</div>
+        <div class="price-val" style="font-size:36px;font-weight:900;letter-spacing:-.03em;">Custom</div>
+        <div class="price-period">Contact us</div>
+        <p class="price-desc">For large organizations with custom compliance and scale requirements.</p>
+        <ul class="price-features">
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Everything in Pro</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Dedicated infrastructure</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>SOC 2 &amp; HIPAA ready</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>SLA guarantees</li>
+          <li><div class="price-check"><svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Slack-based support</li>
+        </ul>
+        <a href="#" class="btn btn-outline" style="width:100%;justify-content:center;">Talk to Sales</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TESTIMONIALS ─────────────────────────────────────────── -->
+  <section id="testimonials">
+    <div class="testimonials-inner">
+      <div class="testimonials-header fade-up">
+        <div class="section-label">// Customers</div>
+        <h2 class="section-title">Teams that ship with MTS</h2>
+        <p class="section-sub">Hear from the engineers and leaders who rely on MTS every day.</p>
+      </div>
+
+      <div class="testimonials-grid fade-up">
+        <div class="testi-card">
+          <div class="testi-stars">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          </div>
+          <p class="testi-quote">
+            "We cut our model deployment time from two weeks to an afternoon. MTS handles all the
+            infrastructure complexity so our team stays focused on what matters — the models."
+          </p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:rgba(0,150,255,.15);color:var(--blue);">SR</div>
+            <div>
+              <div class="testi-name">Sofia Reyes</div>
+              <div class="testi-role">Head of ML Engineering, Axion Labs</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          </div>
+          <p class="testi-quote">
+            "The experiment tracking alone is worth it. We used to lose experiments all the time.
+            Now every run is reproducible and shareable. Our whole org aligns on metrics instantly."
+          </p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:rgba(0,212,161,.15);color:var(--mint);">JK</div>
+            <div>
+              <div class="testi-name">James Kim</div>
+              <div class="testi-role">Principal Data Scientist, Verdant AI</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          </div>
+          <p class="testi-quote">
+            "Real-time monitoring caught a data drift issue before it hit production users.
+            That single catch saved us an estimated $800k in incident costs. The ROI is obvious."
+          </p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:rgba(138,155,181,.1);color:var(--gray-2);">LP</div>
+            <div>
+              <div class="testi-name">Laura Park</div>
+              <div class="testi-role">CTO, CoreLogic</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ──────────────────────────────────────────────────── -->
+  <section id="cta">
+    <div class="cta-glow"></div>
+    <div class="cta-inner fade-up">
+      <span class="section-label">// Get Started</span>
+      <h2 class="cta-title">
+        Ready to build<br />
+        <span class="highlight-blue">production ML</span>?
+      </h2>
+      <p class="cta-desc">
+        Join 6,000+ engineers who ship models with confidence. Start free, no credit card required.
+        Your first pipeline is live in minutes.
+      </p>
+      <div class="cta-actions">
+        <a href="#" class="btn btn-primary cta-btn-primary">
+          Start for Free
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#" class="btn btn-outline cta-btn-outline">View Docs ↗</a>
+      </div>
+      <p class="cta-note">No credit card · 14-day trial · Cancel anytime</p>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ────────────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <img src="brand_assets/MTS_logo.png" alt="MTS" />
+            <div class="footer-logo-text nav-logo-text">
+              <span class="mark">MTS</span>
+              <span class="sub">ML-Tech Solutions</span>
+            </div>
+          </div>
+          <p class="footer-tagline">
+            Advanced ML infrastructure for modern teams.
+            Built for engineers who ship.
+          </p>
+          <div class="footer-social">
+            <a href="#" class="social-link" aria-label="GitHub">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .2C3.58.2 0 3.78 0 8.2c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8.2C16 3.78 12.42.2 8 .2z"/></svg>
+            </a>
+            <a href="#" class="social-link" aria-label="Twitter">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633z"/></svg>
+            </a>
+            <a href="#" class="social-link" aria-label="LinkedIn">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854V1.146zm4.943 12.248V6.169H2.542v7.225h2.401zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248-.822 0-1.359.54-1.359 1.248 0 .694.521 1.248 1.327 1.248h.016zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016a5.54 5.54 0 0 1 .016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225h2.4z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Platform</div>
+          <ul class="footer-links">
+            <li><a href="#">Data Platform</a></li>
+            <li><a href="#">AutoML</a></li>
+            <li><a href="#">Model Registry</a></li>
+            <li><a href="#">Deployment</a></li>
+            <li><a href="#">Monitoring</a></li>
+            <li><a href="#">Experiments</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Solutions</div>
+          <ul class="footer-links">
+            <li><a href="#">NLP &amp; LLMs</a></li>
+            <li><a href="#">Computer Vision</a></li>
+            <li><a href="#">RAG Pipelines</a></li>
+            <li><a href="#">Time Series</a></li>
+            <li><a href="#">Recommendation</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Developers</div>
+          <ul class="footer-links">
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">API Reference</a></li>
+            <li><a href="#">CLI Guide</a></li>
+            <li><a href="#">SDKs</a></li>
+            <li><a href="#">Changelog</a></li>
+            <li><a href="#">Status</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Company</div>
+          <ul class="footer-links">
+            <li><a href="#">About</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Security</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2025 ML-Tech Solutions, Inc. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ───────────────────────────────────────────────── -->
+  <script>
+    // Nav scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Fade-up on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Stagger feature cards
+    document.querySelectorAll('.feature-card').forEach((card, i) => {
+      card.style.transitionDelay = `${i * 60}ms`;
+    });
+
+    // Animate stat counters
+    function animateCounter(el, target, suffix, duration = 1600) {
+      const isDecimal = target % 1 !== 0;
+      let start = null;
+      const step = (ts) => {
+        if (!start) start = ts;
+        const progress = Math.min((ts - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = eased * target;
+        el.textContent = isDecimal
+          ? current.toFixed(1) + suffix
+          : Math.floor(current) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = target + suffix;
+      };
+      requestAnimationFrame(step);
+    }
+
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const cards = e.target.querySelectorAll('.stat-val');
+          const data = [
+            { target: 1.2, suffix: 'B+' },
+            { target: 99.9, suffix: '%' },
+            { target: 4, suffix: 'ms' },
+            { target: 6, suffix: 'k+' },
+          ];
+          cards.forEach((card, i) => {
+            const accent = card.querySelector('.accent');
+            const accentText = accent ? accent.textContent : '';
+            card.innerHTML = '';
+            const span = document.createElement('span');
+            card.appendChild(span);
+            if (accentText) {
+              const a = document.createElement('span');
+              a.className = 'accent';
+              a.textContent = accentText;
+              card.appendChild(a);
+            }
+            animateCounter(span, data[i].target, '');
+          });
+          statsObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    const statsGrid = document.querySelector('.stats-grid');
+    if (statsGrid) statsObserver.observe(statsGrid);
+
+    // Smooth nav link behavior
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
